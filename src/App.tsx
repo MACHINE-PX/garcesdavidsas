@@ -1,7 +1,8 @@
 import { FormEvent, ReactNode, useEffect, useMemo, useState } from 'react'
+import './sales.css'
 
 const A = '/assets/'
-const logo = `${A}37bb0.png`
+const logo = `${A}logo1.png`
 
 type Route =
   | 'inicio'
@@ -10,6 +11,8 @@ type Route =
   | 'pabellon'
   | 'venta'
   | 'local'
+  | 'casa-horizonte'
+  | 'oficina-terra'
   | 'experiencias'
   | 'nosotros'
   | 'contacto'
@@ -22,6 +25,8 @@ const routes: Record<string, Route> = {
   'proyectos-realizados': 'realizados',
   'pabellon-arrayan': 'pabellon',
   'local-alameda': 'local',
+  'casa-horizonte': 'casa-horizonte',
+  'oficina-terra': 'oficina-terra',
   experiencias: 'experiencias',
   nosotros: 'nosotros',
   contacto: 'contacto',
@@ -155,9 +160,9 @@ const portfolio = [
 ]
 
 const sales = [
-  { type: 'LOCAL COMERCIAL', city: 'Medellín · El Poblado', detail: '145 m² · Disponible · Provisional', price: 'COP $980.000.000', name: 'Local Alameda', img: '29bbe.png', to: 'local-alameda' },
-  { type: 'CASA', city: 'Rionegro · Llanogrande', detail: '280 m² · En desarrollo · Provisional', price: 'COP $1.450.000.000', name: 'Casa Horizonte', img: '2b21b.png' },
-  { type: 'OFICINA', city: 'Bogotá · Chicó', detail: '92 m² · Disponible · Provisional', price: 'COP $690.000.000', name: 'Oficina Terra', img: '3ddef.png' },
+  { type: 'LOCAL COMERCIAL', city: 'Medellín · El Poblado', area: '145 m²', status: 'Disponible', name: 'Local Alameda', img: '29bbe.png', to: 'local-alameda' },
+  { type: 'CASA', city: 'Rionegro · Llanogrande', area: '280 m²', status: 'En desarrollo', name: 'Casa Horizonte', img: '2b21b.png', to: 'casa-horizonte' },
+  { type: 'OFICINA', city: 'Bogotá · Chicó', area: '92 m²', status: 'Disponible', name: 'Oficina Terra', img: '3ddef.png', to: 'oficina-terra' },
 ]
 
 function ProjectCard({ project }: { project: (typeof portfolio)[number] }) {
@@ -179,15 +184,14 @@ function SaleCard({ item }: { item: (typeof sales)[number] }) {
       <div className="eyebrow">{item.type}</div>
       <h3>{item.name}</h3>
       <p className="muted">{item.city}</p>
-      <p>{item.detail}</p>
-      <p className="price">{item.price}</p>
-      <p className="tiny muted">Proyecto demostrativo · Datos e imágenes de referencia. Precio e información de venta provisionales.</p>
-      <Link to={item.to || 'proyectos-en-venta'} className="text-link">Ver detalles ↗</Link>
+      <p>{item.area}<span className="sale-status"><span className="sale-separator"> · </span>{item.status} · Provisional</span></p>
+      <p className="tiny muted">Proyecto demostrativo · Datos e imágenes de referencia. No constituye una oferta oficial.</p>
+      <Link to={item.to} className="text-link">Conocer proyecto ↗</Link>
     </article>
   )
 }
 
-function Filters({ sale = false, onChange }: { sale?: boolean; onChange: (values: string[]) => void }) {
+function Filters({ onChange }: { onChange: (values: string[]) => void }) {
   const [values, setValues] = useState(['Todas', 'Todas', 'Todos'])
   const update = (index: number, value: string) => {
     const next = [...values]
@@ -197,15 +201,15 @@ function Filters({ sale = false, onChange }: { sale?: boolean; onChange: (values
   }
   return (
     <div className="filters">
-      <label><span>{sale ? 'Ubicación' : 'Categoría'}</span><select value={values[0]} onChange={(e) => update(0, e.target.value)}>
+      <label><span>Categoría</span><select value={values[0]} onChange={(e) => update(0, e.target.value)}>
         <option>Todas</option>
-        {sale ? <><option>Medellín</option><option>Rionegro</option><option>Bogotá</option></> : <><option>Comercial</option><option>Residencial</option></>}
+        <option>Comercial</option><option>Residencial</option>
       </select></label>
-      <label><span>{sale ? 'Tipo' : 'Ubicación'}</span><select value={values[1]} onChange={(e) => update(1, e.target.value)}>
-        <option>Todas</option>{sale ? <><option>Local comercial</option><option>Casa</option><option>Oficina</option></> : <><option>Medellín</option><option>Envigado</option><option>Bogotá</option><option>Rionegro</option></>}
+      <label><span>Ubicación</span><select value={values[1]} onChange={(e) => update(1, e.target.value)}>
+        <option>Todas</option><option>Medellín</option><option>Envigado</option><option>Bogotá</option><option>Rionegro</option>
       </select></label>
-      <label><span>{sale ? 'Rango de precio' : 'Año'}</span><select value={values[2]} onChange={(e) => update(2, e.target.value)}>
-        <option>Todos</option>{sale ? <><option>Hasta COP $1.000M</option><option>Más de COP $1.000M</option></> : <><option>2025</option><option>2024</option><option>2023</option></>}
+      <label><span>Año</span><select value={values[2]} onChange={(e) => update(2, e.target.value)}>
+        <option>Todos</option><option>2025</option><option>2024</option><option>2023</option>
       </select></label>
     </div>
   )
@@ -272,10 +276,67 @@ function Portfolio() {
   return <Layout active="realizados"><Intro crumb="Inicio / Proyectos realizados" eyebrow="PORTAFOLIO / REALIZADOS" title="Espacios que cuentan una idea." text="Arquitectura comercial y residencial, desde el concepto hasta el detalle. Explora una colección de ejemplos preparada para el futuro portafolio." note="Colección demostrativa. Ninguno de estos ejemplos se atribuye al estudio como obra real."/><section className="section"><Filters onChange={setFilters}/><div className="list-head"><span>{String(items.length).padStart(2,'0')} PROYECTOS DEMOSTRATIVOS</span><span>Comercial y residencial</span></div><div className="grid three">{items.map((p)=><ProjectCard key={p.name} project={p}/>)}</div>{!items.length&&<p className="empty">No hay proyectos que coincidan con estos filtros.</p>}</section><Cta/></Layout>
 }
 
+const allSales = { city: '', type: '', status: '' }
+const saleFields = [
+  { key: 'city', label: 'Ubicación', all: 'Todas' },
+  { key: 'type', label: 'Tipo de inmueble', all: 'Todos' },
+  { key: 'status', label: 'Estado del proyecto', all: 'Todos' },
+] as const
+
+function SaleFilters({ values, onChange }: {
+  values: typeof allSales
+  onChange: (values: typeof allSales) => void
+}) {
+  return (
+    <div className="sale-filters">
+      {saleFields.map(({ key, label, all }) => (
+        <label key={key}>
+          {label}
+          <select value={values[key]} onChange={(e) => onChange({ ...values, [key]: e.target.value })}>
+            <option value="">{all}</option>
+            {[...new Set(sales.map((item) => item[key]))].map((value) => (
+              <option key={value} value={value}>
+                {key === 'type' ? value[0] + value.slice(1).toLowerCase() : value}
+              </option>
+            ))}
+          </select>
+        </label>
+      ))}
+      <button type="button" onClick={() => onChange(allSales)}>Limpiar filtros</button>
+    </div>
+  )
+}
+
 function Sales() {
-  const [filters, setFilters] = useState(['Todas','Todas','Todos'])
-  const items = sales.filter((s) => (filters[0] === 'Todas' || s.city.startsWith(filters[0])) && (filters[1] === 'Todas' || s.type.toLowerCase() === filters[1].toLowerCase()) && (filters[2] === 'Todos' || (filters[2].startsWith('Hasta') ? !s.price.includes('1.450') : s.price.includes('1.450'))))
-  return <Layout active="venta"><Intro crumb="Inicio / Proyectos en venta" eyebrow="ESPACIOS / EN VENTA" title="Una nueva posibilidad comienza aquí." text="Una selección de propuestas para vivir, trabajar o darle forma a tu próximo negocio." note="Catálogo demostrativo · Información de venta provisional. No representa una oferta comercial ni permite reservas o compras."/><section className="section"><Filters sale onChange={setFilters}/><div className="list-head"><span>{String(items.length).padStart(2,'0')} PROPUESTAS DE REFERENCIA</span><span>Información provisional</span></div><div className="grid three">{items.map((s)=><SaleCard key={s.name} item={s}/>)}</div>{!items.length&&<p className="empty">No hay espacios que coincidan con estos filtros.</p>}</section><Cta/></Layout>
+  const [filters, setFilters] = useState(allSales)
+  const items = sales.filter((item) =>
+    saleFields.every(({ key }) => !filters[key] || item[key] === filters[key])
+  )
+  return (
+    <Layout active="venta">
+      <div className="sales-page">
+        <section className="section">
+          <Link to="inicio" className="back-link">← Inicio</Link>
+          <div className="sale-heading">
+            <h1>Proyectos en venta</h1>
+            <p>Catálogo demostrativo. Los datos y las imágenes son de referencia y no constituyen una oferta comercial.</p>
+          </div>
+          <SaleFilters values={filters} onChange={setFilters} />
+          <p className="sale-count" role="status">
+            {items.length} {items.length === 1 ? 'proyecto' : 'proyectos'}
+          </p>
+          {items.length ? (
+            <div className="sale-grid">
+              {items.map((item) => <SaleCard key={item.name} item={item} />)}
+            </div>
+          ) : (
+            <p className="sale-empty">No hay proyectos con esta combinación. Limpia los filtros para verlos todos.</p>
+          )}
+        </section>
+        <Cta />
+      </div>
+    </Layout>
+  )
 }
 
 function Pavilion() {
@@ -285,9 +346,65 @@ function Pavilion() {
     <section className="section"><div className="eyebrow">CONTINÚA EXPLORANDO</div><h2>Otras formas de habitar el espacio.</h2><div className="grid two"><ProjectCard project={{...portfolio[2],img:'b564e.png'}}/><ProjectCard project={{...portfolio[3],img:'11976.png'}}/></div></section></Layout>
 }
 
+const saleDescriptions = {
+  'casa-horizonte': {
+    title: 'Una casa abierta al paisaje.',
+    text: 'Esta propuesta residencial explora cómo conectar la vida interior con el jardín. En la imagen de referencia, dos volúmenes enmarcan una terraza frente a las montañas.',
+    features: ['Terraza cubierta junto al jardín', 'Ventanales de piso a techo', 'Contraste entre madera y concreto'],
+  },
+  'oficina-terra': {
+    title: 'Luz natural en el centro del edificio.',
+    text: 'La propuesta de oficina toma como inspiración un edificio con un atrio central. La imagen muestra las zonas comunes de referencia, no el interior de la oficina de 92 m².',
+    features: ['Atrio con cubierta translúcida', 'Circulaciones abiertas al patio', 'Vegetación en las zonas de encuentro'],
+  },
+}
+
+function SaleDetail({ slug }: { slug: keyof typeof saleDescriptions }) {
+  const item = sales.find((sale) => sale.to === slug)!
+  const description = saleDescriptions[slug]
+  return (
+    <Layout active="venta">
+      <Intro
+        crumb={`Inicio / Proyectos en venta / ${item.name}`}
+        eyebrow={`EN VENTA / ${item.type}`}
+        title={item.name}
+        text={item.city}
+        note="Proyecto demostrativo · Los datos y la imagen son de referencia y no constituyen una oferta comercial."
+      />
+      <img className="full-image tall" src={A + item.img} alt={`Imagen de referencia para ${item.name}`} />
+      <section className="section split">
+        <div>
+          <div className="eyebrow">CONCEPTO / {item.name.toUpperCase()}</div>
+          <h2>{description.title}</h2>
+          <p>{description.text}</p>
+          <h3>Características de la imagen de referencia</h3>
+          <ul>{description.features.map((feature) => <li key={feature}>{feature}</li>)}</ul>
+        </div>
+        <aside className="facts">
+          <h3>Información del proyecto</h3>
+          <b>Tipo</b><span>{item.type}</span>
+          <b>Área de referencia</b><span>{item.area}</span>
+          <b>Ubicación</b><span>{item.city}</span>
+          <b>Estado provisional</b><span>{item.status}</span>
+          <Button to="contacto">Consultar disponibilidad</Button>
+        </aside>
+      </section>
+      <section className="section split alt">
+        <div>
+          <div className="eyebrow">CONSULTA / SIN COMPROMISO</div>
+          <h2>Conoce más sobre {item.name}.</h2>
+          <p>Consulta con el equipo la disponibilidad, la distribución y las características del inmueble.</p>
+          <Button to="proyectos-en-venta" secondary>Volver a proyectos en venta</Button>
+        </div>
+        <ContactForm key={slug} subject={item.name} />
+      </section>
+    </Layout>
+  )
+}
+
 function LocalDetail() {
   return <Layout active="local"><Intro crumb="Inicio / Proyectos en venta / Local Alameda" eyebrow="EN VENTA / LOCAL COMERCIAL" title="Local Alameda" text="Medellín · El Poblado · Ubicación de ejemplo" note="Proyecto demostrativo · Datos e imágenes de referencia. Información comercial provisional, no constituye una oferta."/><img className="full-image tall" src={A+'f9b82.png'} alt="Interior de Local Alameda"/>
-    <section className="section split"><div><div className="eyebrow">UN LUGAR PARA TU MARCA</div><h2>Amplitud, luz y nuevas posibilidades.</h2><p>Propuesta ficticia de un local a nivel de calle, con un área abierta que permite adaptar la distribución a distintos formatos comerciales.</p><h3>Características de referencia</h3><ul><li>Área abierta adaptable</li><li>Acceso independiente desde el exterior</li><li>Fachada con entrada de luz natural</li><li>Zona de apoyo y baño de servicio</li></ul></div><aside className="facts"><div className="eyebrow">PRECIO DE EJEMPLO</div><h3>COP $980.000.000</h3><b>Tipo</b><span>Local comercial</span><b>Área de referencia</b><span>145 m²</span><b>Ubicación</b><span>Medellín · El Poblado</span><b>Estado provisional</b><span>Disponible</span><Button to="contacto">Consultar este proyecto</Button></aside></section>
+    <section className="section split"><div><div className="eyebrow">UN LUGAR PARA TU MARCA</div><h2>Amplitud, luz y nuevas posibilidades.</h2><p>Propuesta ficticia de un local a nivel de calle, con un área abierta que permite adaptar la distribución a distintos formatos comerciales.</p><h3>Características de referencia</h3><ul><li>Área abierta adaptable</li><li>Acceso independiente desde el exterior</li><li>Fachada con entrada de luz natural</li><li>Zona de apoyo y baño de servicio</li></ul></div><aside className="facts"><h3>Información del proyecto</h3><b>Tipo</b><span>Local comercial</span><b>Área de referencia</b><span>145 m²</span><b>Ubicación</b><span>Medellín · El Poblado</span><b>Estado provisional</b><span>Disponible</span><Button to="contacto">Consultar este proyecto</Button></aside></section>
     <section className="section alt"><div className="eyebrow">GALERÍA / IMÁGENES DE REFERENCIA</div><div className="gallery two"><img src={A+'a254c.png'} alt="Fachada de referencia"/><img src={A+'786f8.png'} alt="Detalle constructivo"/></div></section>
     <section className="section split"><div><div className="eyebrow">CONSULTA / SIN COMPROMISO</div><h2>Conoce más sobre este espacio.</h2><p>El correo es el canal principal. Cuando exista información oficial, podrás solicitar disponibilidad, características y condiciones.</p><p className="contact-email">contacto@davidgarces.example</p><Button to="proyectos-en-venta" secondary>Volver a proyectos en venta</Button></div><ContactForm subject="Local Alameda"/></section></Layout>
 }
@@ -325,6 +442,6 @@ export default function App() {
   const readRoute = () => routes[window.location.hash.replace(/^#\//,'')] || 'inicio'
   const [route,setRoute] = useState<Route>(readRoute)
   useEffect(()=>{ const change=()=>setRoute(readRoute()); window.addEventListener('hashchange',change); return()=>window.removeEventListener('hashchange',change)},[])
-  const page = useMemo(()=>({inicio:<Home/>,servicios:<Services/>,realizados:<Portfolio/>,pabellon:<Pavilion/>,venta:<Sales/>,local:<LocalDetail/>,experiencias:<Experiences/>,nosotros:<About/>,contacto:<Contact/>,asistente:<Assistant/>})[route],[route])
+  const page = useMemo(()=>({inicio:<Home/>,servicios:<Services/>,realizados:<Portfolio/>,pabellon:<Pavilion/>,venta:<Sales/>,local:<LocalDetail/>,'casa-horizonte':<SaleDetail slug="casa-horizonte"/>,'oficina-terra':<SaleDetail slug="oficina-terra"/>,experiencias:<Experiences/>,nosotros:<About/>,contacto:<Contact/>,asistente:<Assistant/>})[route],[route])
   return page
 }
