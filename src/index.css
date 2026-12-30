@@ -72,6 +72,15 @@ h3{font-size:22px;font-weight:400;line-height:1.25}
 .form{width:100%;display:flex;flex-direction:column;gap:18px}.form label{display:flex;flex-direction:column;gap:7px;font-size:12px}.form input,.form select,.form textarea{width:100%;padding:14px;border:1px solid var(--line);background:white;outline-color:var(--olive)}.form textarea{min-height:120px;resize:vertical}.form .button{align-self:flex-start}
 .success{padding:16px;border-left:3px solid var(--olive);background:#e5e8dd;color:#4f5440}
 .contact-email{font-size:24px!important;color:var(--ink)!important;overflow-wrap:anywhere}.contact-img{display:block;margin:24px 0;width:100%;height:320px;object-fit:cover}
+.about-page{--about-blue:#1b1d29;--about-gray:#3d3f4b;--about-nature:#a6a282;--about-white:#f9f7f6}
+.about-page .eyebrow,.about-page .text-link{color:var(--about-nature)}
+.about-page .intro h1{color:var(--about-blue)}
+.about-page .quote{background:var(--about-blue);color:var(--about-white)}
+.about-page .quote .eyebrow{color:var(--about-nature)}
+.about-page .quote p{color:#d1d1d3}
+.about-page .step{border-color:#b0b1b5}
+.about-page .step p{color:var(--about-gray)}
+.about-page .button.secondary{border-color:var(--about-blue);color:var(--about-blue)}
 .media-card{cursor:pointer}.media-card:focus-visible{outline:2px solid var(--olive);outline-offset:5px}
 .modal-backdrop{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:24px;background:rgba(18,23,20,.72)}
 .modal{position:relative;width:min(640px,100%);padding:60px;background:#fff}.modal>button{position:absolute;right:20px;top:18px;border:0;background:none;cursor:pointer}
