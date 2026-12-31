@@ -1,5 +1,6 @@
 import { FormEvent, ReactNode, useEffect, useMemo, useState } from 'react'
 import './sales.css'
+import './home.css'
 
 const A = '/assets/'
 const logo = `${A}logo1.png`
@@ -235,14 +236,34 @@ function ContactForm({ subject }: { subject?: string }) {
 }
 
 function Home() {
+  const heroSlides = [
+    { image: '7247e.png', project: 'Casa Horizonte', location: 'Rionegro · Llanogrande' },
+    { image: '91dad.png', project: 'Oficina Terra', location: 'Bogotá · Chicó' },
+    { image: '2b21b.png', project: 'Local Alameda', location: 'Medellín · El Poblado' },
+  ]
+  const [heroIndex, setHeroIndex] = useState(0)
+  useEffect(() => {
+    const timer = window.setInterval(() => setHeroIndex((index) => (index + 1) % heroSlides.length), 7000)
+    return () => window.clearInterval(timer)
+  }, [heroSlides.length])
+  const hero = heroSlides[heroIndex]
+
   return (
     <Layout active="inicio">
-      <section className="hero" style={{ backgroundImage: `linear-gradient(90deg,rgba(18,23,20,.86),rgba(18,23,20,.08)),url(${A}7247e.png)` }}>
-        <div><h1>Diseñamos espacios.<br />Construimos<br />posibilidades.</h1>
-          <p>Arquitectura residencial y comercial, diseño y construcción de proyectos que transforman ideas en espacios reales.</p>
-          <div className="actions"><Button to="proyectos-realizados">Explorar proyectos</Button><Button to="servicios" secondary>Conocer servicios</Button></div>
+      <div className="home-page">
+      <section className="home-hero" aria-label="Presentación de proyectos">
+        <div className="home-hero__slides" aria-live="polite">
+          {heroSlides.map((slide, index) => <img key={slide.image} className={`home-hero__image${index === heroIndex ? ' is-active' : ''}`} src={A + slide.image} alt={`Imagen de referencia de ${slide.project}`} />)}
         </div>
-        <span>ARQUITECTURA COMERCIAL · Imagen de referencia, no obra oficial del estudio</span>
+        <div className="home-hero__veil" />
+        <div className="home-hero__content">
+          <div className="home-hero__eyebrow">ARQUITECTURA · ESPACIOS CON INTENCIÓN</div>
+          <p className="home-hero__kicker">Proyecto de referencia</p>
+          <h1>{hero.project}</h1>
+          <p className="home-hero__location">{hero.location}</p>
+          <Link to={hero.project === 'Local Alameda' ? 'local-alameda' : 'proyectos-en-venta'} className="home-hero__button">Conocer proyecto <span>↗</span></Link>
+        </div>
+        <div className="home-hero__footer"><span>Imágenes y datos de referencia · No representan obras oficiales</span><div className="home-hero__dots">{heroSlides.map((slide, index) => <button key={slide.image} aria-label={`Mostrar ${slide.project}`} aria-pressed={index === heroIndex} onClick={() => setHeroIndex(index)} />)}</div></div>
       </section>
       <section className="section center-copy"><div className="eyebrow">ESPACIOS CON INTENCIÓN</div><h2>Diseño que entiende cómo vivimos, trabajamos y nos encontramos.</h2><p className="lead">Una propuesta de identidad construida desde la claridad.</p></section>
       <section className="section alt"><div className="eyebrow">01 / LO QUE HACEMOS</div><h2>Soluciones arquitectónicas para cada proyecto</h2>
@@ -258,6 +279,7 @@ function Home() {
       <section className="section"><div className="eyebrow">04 / PROYECTOS EN VENTA</div><h2>Encuentra tu próximo espacio</h2><div className="grid three">{sales.map((s)=><SaleCard key={s.name} item={s}/>)}</div><Button to="proyectos-en-venta" secondary>Explorar proyectos en venta</Button></section>
       <section className="section alt"><div className="eyebrow">05 / EXPERIENCIAS AUDIOVISUALES</div><h2>Descubre cada proyecto desde adentro</h2><div className="grid three">{[['556b3.png','Proceso de construcción'],['152a8.png','Resultado final'],['5237a.png','Recorrido virtual']].map(([img,title])=><article className="card" key={title}><img src={A+img} alt={title}/><h3>{title}</h3><p className="muted">Contenido audiovisual de demostración.</p></article>)}</div><Button to="experiencias" secondary>Ver experiencias audiovisuales</Button></section>
       <Cta />
+      </div>
     </Layout>
   )
 }
